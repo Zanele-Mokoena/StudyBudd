@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
 
 export default function SignInPage() {
     const router = useRouter();
@@ -13,15 +14,12 @@ export default function SignInPage() {
         e.preventDefault();
         setLoading(true);
         setError(null);
-        // Mock login logic for demonstration
-        if (email && password) {
-            setTimeout(() => {
-                setLoading(false);
-                router.push("/role-select");
-            }, 1000);
-        } else {
-            setLoading(false);
-            setError("Please enter both email and password.");
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        setLoading(false);
+        if (error) {
+            setError(error.message);
+        } else if (data.user) {
+            router.push("/role-select");
         }
     };
 
@@ -55,7 +53,17 @@ export default function SignInPage() {
                 {error && <div className="text-red-500 text-sm">{error}</div>}
             </form>
             <div className="mt-4 flex flex-col gap-2 w-80">
-                <button className="bg-red-500 text-white py-2 rounded">Sign in with Google</button>
+                <button
+                    type="button"
+                    className="bg-red-500 text-white py-2 rounded"
+                    onClick={async () => {
+                        setLoading(true);
+                        setError(null);
+                        const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google" });
+                        setLoading(false);
+                        if (error) setError(error.message);
+                    }}
+                >Sign in with Google</button>
                 <button className="bg-green-500 text-white py-2 rounded">Sign in with Wallet</button>
             </div>
         </div>
