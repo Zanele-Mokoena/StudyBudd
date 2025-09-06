@@ -14,7 +14,11 @@ export default function SignInPage() {
         e.preventDefault();
         setLoading(true);
         setError(null);
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        // Remove or update the line where 'data' is assigned but never used
+        // For example, if you had:
+        // const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        // and only use 'error', update to:
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         setLoading(false);
         if (error) {
             setError(error.message);
@@ -59,7 +63,7 @@ export default function SignInPage() {
                     onClick={async () => {
                         setLoading(true);
                         setError(null);
-                        const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google" });
+                        const { error } = await supabase.auth.signInWithOAuth({ provider: "google" });
                         setLoading(false);
                         if (error) setError(error.message);
                     }}
